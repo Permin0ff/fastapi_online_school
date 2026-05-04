@@ -1,0 +1,5 @@
+/text/
+/fastapi_education.db
+/.env
+.venv
+.idea
