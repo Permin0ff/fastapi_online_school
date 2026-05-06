@@ -13,8 +13,9 @@ def create_app() -> FastAPI:
         debug=settings.api.debug,
         description=(
             "Online school API built with clean architecture. "
-            "At the first stage, the application supports public content reading "
-            "and administrative management of courses, modules, sections and lectures."
+            "At the first stage, the application supports public content reading, "
+            "JWT-based authentication, role-based access control and administrative "
+            "management of courses, modules, sections and lectures."
         ),
         version="1.0.0",
         openapi_tags=[
@@ -24,11 +25,11 @@ def create_app() -> FastAPI:
             },
             {
                 "name": "Admin",
-                "description": "Administrative endpoints for creating and updating content.",
+                "description": "Administrative endpoints for creating, updating and deleting content.",
             },
             {
                 'name': 'Auth',
-                'description': 'Endpoints for user registration and login with JWT token issuing.',
+                'description': 'Endpoints for registration, login, current user lookup and JWT token issuing.',
             },
         ],
     )

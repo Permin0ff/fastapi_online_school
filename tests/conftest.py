@@ -1,5 +1,6 @@
 import os
 from collections.abc import AsyncIterator
+from pathlib import Path
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -21,21 +22,21 @@ from app.infrastructure.database.models import (
 from app.infrastructure.security.password_hasher import PwdlibPasswordHasher
 from app.main import create_app
 
-TEST_DATABASE_PATH = './test_fastapi_education.db'
-TEST_DATABASE_URL = f'sqlite+aiosqlite:///{TEST_DATABASE_PATH}'
-
-
 @pytest_asyncio.fixture(scope='session')
-async def test_engine() -> AsyncIterator:
-    engine = create_async_engine(TEST_DATABASE_URL, future=True)
+async def test_engine(tmp_path_factory) -> AsyncIterator:
+    database_dir = tmp_path_factory.mktemp("test_db")
+    database_path = Path(database_dir) / "test_fastapi_education.db"
+    database_url = f"sqlite+aiosqlite:///{database_path}"
+
+    engine = create_async_engine(database_url, future=True)
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     yield engine
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.drop_all)
     await engine.dispose()
-    if os.path.exists(TEST_DATABASE_PATH):
-        os.remove(TEST_DATABASE_PATH)
+    if database_path.exists():
+        os.remove(database_path)
 
 
 @pytest.fixture
