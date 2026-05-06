@@ -2,13 +2,16 @@ from collections.abc import AsyncIterator
 
 from fastapi import Depends
 from fastapi.security import HTTPBearer
+from fastapi.security import HTTPAuthorizationCredentials
 
-from app.application.use_cases.courses.get_course import GetCourseUseCase
-from app.application.use_cases.courses.get_course_structure import GetCourseStructureUseCase
-from app.application.use_cases.courses.get_courses import GetCoursesUseCase
-from app.application.use_cases.lectures.get_lecture import GetLectureUseCase
+
+from app.domain.entities.user import User
+
+from app.presentation.exceptions import AuthenticationError
+from app.presentation.exceptions import PermissionDeniedError
 
 from app.infrastructure.database import SessionFactory, SqlAlchemyUnitOfWork
+from app.infrastructure.security.jwt_token_service import InvalidTokenError
 
 from app.application.use_cases.courses.create_course import CreateCourseUseCase
 from app.application.use_cases.courses.update_course import UpdateCourseUseCase
@@ -25,6 +28,10 @@ from app.application.use_cases.auth.login_user import LoginUserUseCase
 from app.application.interfaces.services.token_service import TokenService
 from app.infrastructure.security.jwt_token_service import JwtTokenService
 
+from app.application.use_cases.courses.get_course import GetCourseUseCase
+from app.application.use_cases.courses.get_course_structure import GetCourseStructureUseCase
+from app.application.use_cases.courses.get_courses import GetCoursesUseCase
+from app.application.use_cases.lectures.get_lecture import GetLectureUseCase
 
 
 http_bearer = HTTPBearer(auto_error=False)
@@ -135,15 +142,6 @@ def get_token_service() -> TokenService:
     return JwtTokenService()
 
 
-
-
-from fastapi.security import HTTPAuthorizationCredentials
-
-from app.application.interfaces.services.token_service import TokenService
-from app.domain.entities.user import User
-from app.infrastructure.security.jwt_token_service import InvalidTokenError
-from app.presentation.exceptions import AuthenticationError
-from app.presentation.exceptions import PermissionDeniedError
 
 async def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(http_bearer),

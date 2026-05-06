@@ -67,12 +67,6 @@ async def lecture_not_found_handler(request: Request, exc: LectureNotFoundError)
 
 
 
-
-def build_error_response(error: str, message: str, status_code: int) -> JSONResponse:
-    payload = ErrorResponse(error=error, message=message)
-    return JSONResponse(status_code=status_code, content=payload.model_dump())
-
-
 async def authentication_error_handler(request: Request, exc: AuthenticationError) -> JSONResponse:
     return build_error_response(
         error='authentication_error',
