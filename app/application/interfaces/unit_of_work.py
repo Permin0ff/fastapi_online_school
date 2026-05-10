@@ -6,6 +6,9 @@ from app.application.interfaces.repositories import (
     ModuleRepository,
     SectionRepository,
     UserRepository,
+    QuestionRepository,
+    AnswerOptionRepository,
+    QuestionAttemptRepository,
 )
 
 
@@ -15,6 +18,9 @@ class UnitOfWork(ABC):
     sections: SectionRepository
     lectures: LectureRepository
     users: UserRepository
+    questions: QuestionRepository
+    answer_options: AnswerOptionRepository
+    question_attempts: QuestionAttemptRepository
 
     @abstractmethod
     async def __aenter__(self) -> 'UnitOfWork':
