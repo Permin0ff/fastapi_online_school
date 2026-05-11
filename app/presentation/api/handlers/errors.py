@@ -11,7 +11,11 @@ from app.application.exceptions import (
 from app.presentation.exceptions import AuthenticationError, PermissionDeniedError
 from app.domain.exceptions import DomainError
 from app.presentation.api.schemas import ErrorResponse
-
+from app.application.exceptions import (
+    AnswerOptionNotFoundError,
+    QuestionAttemptNotFoundError,
+    QuestionNotFoundError,
+)
 
 def build_error_response(error: str, message: str, status_code: int) -> JSONResponse:
     payload = ErrorResponse(error=error, message=message)
@@ -83,6 +87,36 @@ async def permission_denied_handler(request: Request, exc: PermissionDeniedError
     )
 
 
+async def question_not_found_handler(request: Request, exc: QuestionNotFoundError) -> JSONResponse:
+    return build_error_response(
+        error='question_not_found',
+        message=str(exc),
+        status_code=status.HTTP_404_NOT_FOUND,
+    )
+
+
+async def answer_option_not_found_handler(
+    request: Request,
+    exc: AnswerOptionNotFoundError,
+) -> JSONResponse:
+    return build_error_response(
+        error='answer_option_not_found',
+        message=str(exc),
+        status_code=status.HTTP_404_NOT_FOUND,
+    )
+
+
+async def question_attempt_not_found_handler(
+    request: Request,
+    exc: QuestionAttemptNotFoundError,
+) -> JSONResponse:
+    return build_error_response(
+        error='question_attempt_not_found',
+        message=str(exc),
+        status_code=status.HTTP_404_NOT_FOUND,
+    )
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(DomainError, domain_error_handler)
     app.add_exception_handler(ApplicationError, application_error_handler)
@@ -92,3 +126,6 @@ def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(ModuleNotFoundError, module_not_found_handler)
     app.add_exception_handler(SectionNotFoundError, section_not_found_handler)
     app.add_exception_handler(LectureNotFoundError, lecture_not_found_handler)
+    app.add_exception_handler(QuestionNotFoundError, question_not_found_handler)
+    app.add_exception_handler(AnswerOptionNotFoundError, answer_option_not_found_handler)
+    app.add_exception_handler(QuestionAttemptNotFoundError, question_attempt_not_found_handler)

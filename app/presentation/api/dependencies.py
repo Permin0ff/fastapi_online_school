@@ -4,7 +4,6 @@ from fastapi import Depends
 from fastapi.security import HTTPBearer
 from fastapi.security import HTTPAuthorizationCredentials
 
-
 from app.domain.entities.user import User
 
 from app.presentation.exceptions import AuthenticationError
@@ -35,6 +34,26 @@ from app.application.use_cases.auth.register_user import RegisterUserUseCase
 from app.application.interfaces.services.token_service import TokenService
 from app.infrastructure.security.jwt_token_service import JwtTokenService
 from app.infrastructure.security.password_hasher import PwdlibPasswordHasher
+from app.application.use_cases.answer_options.create_answer_option import (
+    CreateAnswerOptionUseCase,
+)
+from app.application.use_cases.answer_options.update_answer_option import (
+    UpdateAnswerOptionUseCase,
+)
+from app.application.use_cases.questions.create_question import CreateQuestionUseCase
+from app.application.use_cases.questions.update_question import UpdateQuestionUseCase
+
+
+from app.application.use_cases.question_attempts.get_question_attempt_result import (
+    GetQuestionAttemptResultUseCase,
+)
+from app.application.use_cases.question_attempts.start_question_attempt import (
+    StartQuestionAttemptUseCase,
+)
+from app.application.use_cases.question_attempts.submit_question_answer import (
+    SubmitQuestionAnswerUseCase,
+)
+
 
 
 http_bearer = HTTPBearer(auto_error=False)
@@ -169,11 +188,10 @@ def get_token_service() -> TokenService:
     return JwtTokenService()
 
 
-
 async def get_current_user(
-    credentials: HTTPAuthorizationCredentials | None = Depends(http_bearer),
-    uow: SqlAlchemyUnitOfWork = Depends(get_uow),
-    token_service: TokenService = Depends(get_token_service),
+        credentials: HTTPAuthorizationCredentials | None = Depends(http_bearer),
+        uow: SqlAlchemyUnitOfWork = Depends(get_uow),
+        token_service: TokenService = Depends(get_token_service),
 ) -> User:
     if credentials is None:
         raise AuthenticationError('Authentication credentials were not provided.')
@@ -194,8 +212,58 @@ async def get_current_user(
 
 
 async def get_current_admin(
-    current_user: User = Depends(get_current_user),
+        current_user: User = Depends(get_current_user),
 ) -> User:
     if not current_user.can_manage_platform():
         raise PermissionDeniedError('Admin access is required.')
     return current_user
+
+
+async def get_current_author_or_admin(
+        current_user: User = Depends(get_current_user),
+) -> User:
+    if not current_user.can_manage_content():
+        raise PermissionDeniedError('Author or admin access is required.')
+    return current_user
+
+
+def get_create_question_use_case() -> CreateQuestionUseCase:
+    return CreateQuestionUseCase(
+        uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
+    )
+
+
+def get_update_question_use_case() -> UpdateQuestionUseCase:
+    return UpdateQuestionUseCase(
+        uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
+    )
+
+
+def get_create_answer_option_use_case() -> CreateAnswerOptionUseCase:
+    return CreateAnswerOptionUseCase(
+        uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
+    )
+
+
+def get_update_answer_option_use_case() -> UpdateAnswerOptionUseCase:
+    return UpdateAnswerOptionUseCase(
+        uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
+    )
+
+
+def get_start_question_attempt_use_case() -> StartQuestionAttemptUseCase:
+    return StartQuestionAttemptUseCase(
+        uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
+    )
+
+
+def get_submit_question_answer_use_case() -> SubmitQuestionAnswerUseCase:
+    return SubmitQuestionAnswerUseCase(
+        uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
+    )
+
+
+def get_get_question_attempt_result_use_case() -> GetQuestionAttemptResultUseCase:
+    return GetQuestionAttemptResultUseCase(
+        uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
+    )

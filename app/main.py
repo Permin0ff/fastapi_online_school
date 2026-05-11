@@ -24,12 +24,16 @@ def create_app() -> FastAPI:
                 "description": "Public endpoints for reading courses, course structure and lectures.",
             },
             {
-                "name": "Admin",
-                "description": "Administrative endpoints for creating, updating and deleting content.",
+                'name': 'Admin',
+                'description': 'Management endpoints for authors and administrators who create and modify learning content.',
             },
             {
                 'name': 'Auth',
                 'description': 'Endpoints for registration, login, current user lookup and JWT token issuing.',
+            },
+            {
+                'name': 'Learning',
+                'description': 'Authenticated endpoints for question attempts, answer submission and learning results.',
             },
         ],
     )
