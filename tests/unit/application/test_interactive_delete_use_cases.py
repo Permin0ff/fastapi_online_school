@@ -330,4 +330,5 @@ async def test_delete_answer_option_raises_when_question_becomes_invalid() -> No
             DeleteAnswerOptionCommand(actor=actor, answer_option_id=wrong_option.id)
         )
 
-    assert wrong_option.id in question.answer_option_ids or correct_option.id in question.answer_option_ids
+    assert wrong_option.id in uow.answer_options.items
+    assert uow.committed is False
