@@ -24,6 +24,12 @@ class StartQuestionAttemptResponse(BaseModel):
     attempt_number: int
     max_attempts: int
     reward_points: int
+    can_submit: bool
+    is_solved: bool
+    attempts_used: int
+    selected_option_ids: list[UUID] = Field(default_factory=list)
+    last_result_status: QuestionResultStatus | None = None
+    last_awarded_points: int | None = None
     answer_options: list[QuestionAttemptAnswerOptionResponse]
 
 

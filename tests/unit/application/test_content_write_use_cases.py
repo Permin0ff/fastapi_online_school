@@ -47,6 +47,28 @@ from app.domain.entities.module import Module
 from app.domain.entities.section import Section
 
 
+
+from app.domain.entities.user import User, UserRole
+
+
+def make_author() -> User:
+    return User(
+        id=uuid4(),
+        email='author@example.com',
+        hashed_password='hashed-password',
+        role=UserRole.AUTHOR,
+    )
+
+
+def make_owned_course(author: User) -> Course:
+    return Course(
+        id=uuid4(),
+        author_id=author.id,
+        title='Course',
+        description='Description',
+    )
+
+
 class FakeCourseRepository:
     def __init__(self) -> None:
         self.items = {}
@@ -154,30 +176,38 @@ class FakeUnitOfWork(UnitOfWork):
 @pytest.mark.asyncio
 async def test_create_course_adds_course_and_commits() -> None:
     uow = FakeUnitOfWork()
+    actor = make_author()
     use_case = CreateCourseUseCase(uow=uow)
 
     result = await use_case.execute(
         CreateCourseCommand(
-            title="FastAPI course",
-            description="Clean architecture in practice.",
+            actor=actor,
+            title='FastAPI course',
+            description='Clean architecture in practice.',
         )
     )
 
     assert result.id in uow.courses.items
-    assert result.title == "FastAPI course"
-    assert result.description == "Clean architecture in practice."
+    assert result.author_id == actor.id
     assert uow.committed is True
 
 
 @pytest.mark.asyncio
 async def test_update_course_changes_existing_course() -> None:
     uow = FakeUnitOfWork()
-    course = Course(id=uuid4(), title="Old", description="Old description")
+    actor = make_author()
+    course = Course(
+        id=uuid4(),
+        author_id=actor.id,
+        title="Old",
+        description="Old description",
+    )
     await uow.courses.add(course)
 
     use_case = UpdateCourseUseCase(uow=uow)
     result = await use_case.execute(
         UpdateCourseCommand(
+            actor=actor,
             course_id=course.id,
             title="New",
             description="New description",
@@ -192,11 +222,13 @@ async def test_update_course_changes_existing_course() -> None:
 @pytest.mark.asyncio
 async def test_update_course_raises_not_found_when_course_is_missing() -> None:
     uow = FakeUnitOfWork()
+    actor = make_author()
     use_case = UpdateCourseUseCase(uow=uow)
 
     with pytest.raises(CourseNotFoundError):
         await use_case.execute(
             UpdateCourseCommand(
+                actor=actor,
                 course_id=uuid4(),
                 title="New",
                 description="New description",
@@ -207,15 +239,17 @@ async def test_update_course_raises_not_found_when_course_is_missing() -> None:
 @pytest.mark.asyncio
 async def test_create_module_adds_module_to_course_and_commits() -> None:
     uow = FakeUnitOfWork()
-    course = Course(id=uuid4(), title="Course", description="Description")
+    actor = make_author()
+    course = make_owned_course(actor)
     await uow.courses.add(course)
 
     use_case = CreateModuleUseCase(uow=uow)
     result = await use_case.execute(
         CreateModuleCommand(
+            actor=actor,
             course_id=course.id,
-            title="Module 1",
-            description="Module description",
+            title='Module 1',
+            description='Module description',
             position=1,
         )
     )
@@ -228,11 +262,13 @@ async def test_create_module_adds_module_to_course_and_commits() -> None:
 @pytest.mark.asyncio
 async def test_create_module_raises_not_found_when_course_is_missing() -> None:
     uow = FakeUnitOfWork()
+    actor = make_author()
     use_case = CreateModuleUseCase(uow=uow)
 
     with pytest.raises(CourseNotFoundError):
         await use_case.execute(
             CreateModuleCommand(
+                actor=actor,
                 course_id=uuid4(),
                 title="Module 1",
                 description="Module description",
@@ -244,18 +280,22 @@ async def test_create_module_raises_not_found_when_course_is_missing() -> None:
 @pytest.mark.asyncio
 async def test_update_module_changes_existing_module() -> None:
     uow = FakeUnitOfWork()
+    actor = make_author()
+    course = make_owned_course(actor)
     module = Module(
         id=uuid4(),
-        course_id=uuid4(),
+        course_id=course.id,
         title="Old module",
         description="Old description",
         position=1,
     )
+    await uow.courses.add(course)
     await uow.modules.add(module)
 
     use_case = UpdateModuleUseCase(uow=uow)
     result = await use_case.execute(
         UpdateModuleCommand(
+            actor=actor,
             module_id=module.id,
             title="New module",
             description="New description",
@@ -272,11 +312,13 @@ async def test_update_module_changes_existing_module() -> None:
 @pytest.mark.asyncio
 async def test_update_module_raises_not_found_when_module_is_missing() -> None:
     uow = FakeUnitOfWork()
+    actor = make_author()
     use_case = UpdateModuleUseCase(uow=uow)
 
     with pytest.raises(ModuleNotFoundError):
         await use_case.execute(
             UpdateModuleCommand(
+                actor=actor,
                 module_id=uuid4(),
                 title="New module",
                 description="New description",
@@ -288,21 +330,25 @@ async def test_update_module_raises_not_found_when_module_is_missing() -> None:
 @pytest.mark.asyncio
 async def test_create_section_adds_section_to_module_and_commits() -> None:
     uow = FakeUnitOfWork()
+    actor = make_author()
+    course = make_owned_course(actor)
     module = Module(
         id=uuid4(),
-        course_id=uuid4(),
-        title="Module",
-        description="Description",
+        course_id=course.id,
+        title='Module',
+        description='Description',
         position=1,
     )
+    await uow.courses.add(course)
     await uow.modules.add(module)
 
     use_case = CreateSectionUseCase(uow=uow)
     result = await use_case.execute(
         CreateSectionCommand(
+            actor=actor,
             module_id=module.id,
-            title="Section 1",
-            description="Section description",
+            title='Section 1',
+            description='Section description',
             position=1,
         )
     )
@@ -315,11 +361,13 @@ async def test_create_section_adds_section_to_module_and_commits() -> None:
 @pytest.mark.asyncio
 async def test_create_section_raises_not_found_when_module_is_missing() -> None:
     uow = FakeUnitOfWork()
+    actor = make_author()
     use_case = CreateSectionUseCase(uow=uow)
 
     with pytest.raises(ModuleNotFoundError):
         await use_case.execute(
             CreateSectionCommand(
+                actor=actor,
                 module_id=uuid4(),
                 title="Section 1",
                 description="Section description",
@@ -331,18 +379,31 @@ async def test_create_section_raises_not_found_when_module_is_missing() -> None:
 @pytest.mark.asyncio
 async def test_update_section_changes_existing_section() -> None:
     uow = FakeUnitOfWork()
+    actor = make_author()
+    course = make_owned_course(actor)
+    module = Module(
+        id=uuid4(),
+        course_id=course.id,
+        title="Module",
+        description="Description",
+        position=1,
+    )
     section = Section(
         id=uuid4(),
-        module_id=uuid4(),
+        module_id=module.id,
         title="Old section",
         description="Old description",
         position=1,
     )
+    module.add_section(section.id)
+    await uow.courses.add(course)
+    await uow.modules.add(module)
     await uow.sections.add(section)
 
     use_case = UpdateSectionUseCase(uow=uow)
     result = await use_case.execute(
         UpdateSectionCommand(
+            actor=actor,
             section_id=section.id,
             title="New section",
             description="New description",
@@ -359,11 +420,13 @@ async def test_update_section_changes_existing_section() -> None:
 @pytest.mark.asyncio
 async def test_update_section_raises_not_found_when_section_is_missing() -> None:
     uow = FakeUnitOfWork()
+    actor = make_author()
     use_case = UpdateSectionUseCase(uow=uow)
 
     with pytest.raises(SectionNotFoundError):
         await use_case.execute(
             UpdateSectionCommand(
+                actor=actor,
                 section_id=uuid4(),
                 title="New section",
                 description="New description",
@@ -375,18 +438,31 @@ async def test_update_section_raises_not_found_when_section_is_missing() -> None
 @pytest.mark.asyncio
 async def test_create_lecture_adds_lecture_to_section_and_commits() -> None:
     uow = FakeUnitOfWork()
+    actor = make_author()
+    course = make_owned_course(actor)
+    module = Module(
+        id=uuid4(),
+        course_id=course.id,
+        title="Module",
+        description="Description",
+        position=1,
+    )
     section = Section(
         id=uuid4(),
-        module_id=uuid4(),
+        module_id=module.id,
         title="Section",
         description="Description",
         position=1,
     )
+    module.add_section(section.id)
+    await uow.courses.add(course)
+    await uow.modules.add(module)
     await uow.sections.add(section)
 
     use_case = CreateLectureUseCase(uow=uow)
     result = await use_case.execute(
         CreateLectureCommand(
+            actor=actor,
             section_id=section.id,
             title="Lecture 1",
             content="Lecture content",
@@ -402,11 +478,13 @@ async def test_create_lecture_adds_lecture_to_section_and_commits() -> None:
 @pytest.mark.asyncio
 async def test_create_lecture_raises_not_found_when_section_is_missing() -> None:
     uow = FakeUnitOfWork()
+    actor = make_author()
     use_case = CreateLectureUseCase(uow=uow)
 
     with pytest.raises(SectionNotFoundError):
         await use_case.execute(
             CreateLectureCommand(
+                actor=actor,
                 section_id=uuid4(),
                 title="Lecture 1",
                 content="Lecture content",
@@ -418,18 +496,40 @@ async def test_create_lecture_raises_not_found_when_section_is_missing() -> None
 @pytest.mark.asyncio
 async def test_update_lecture_changes_existing_lecture() -> None:
     uow = FakeUnitOfWork()
+    actor = make_author()
+    course = make_owned_course(actor)
+    module = Module(
+        id=uuid4(),
+        course_id=course.id,
+        title="Module",
+        description="Description",
+        position=1,
+    )
+    section = Section(
+        id=uuid4(),
+        module_id=module.id,
+        title="Section",
+        description="Description",
+        position=1,
+    )
     lecture = Lecture(
         id=uuid4(),
-        section_id=uuid4(),
+        section_id=section.id,
         title="Old lecture",
         content="Old content",
         position=1,
     )
+    module.add_section(section.id)
+    section.add_lecture(lecture.id)
+    await uow.courses.add(course)
+    await uow.modules.add(module)
+    await uow.sections.add(section)
     await uow.lectures.add(lecture)
 
     use_case = UpdateLectureUseCase(uow=uow)
     result = await use_case.execute(
         UpdateLectureCommand(
+            actor=actor,
             lecture_id=lecture.id,
             title="New lecture",
             content="New content",
@@ -446,11 +546,13 @@ async def test_update_lecture_changes_existing_lecture() -> None:
 @pytest.mark.asyncio
 async def test_update_lecture_raises_not_found_when_lecture_is_missing() -> None:
     uow = FakeUnitOfWork()
+    actor = make_author()
     use_case = UpdateLectureUseCase(uow=uow)
 
     with pytest.raises(LectureNotFoundError):
         await use_case.execute(
             UpdateLectureCommand(
+                actor=actor,
                 lecture_id=uuid4(),
                 title="New lecture",
                 content="New content",

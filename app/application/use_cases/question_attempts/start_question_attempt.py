@@ -36,9 +36,10 @@ class StartQuestionAttemptUseCase:
                 student_id=command.actor.id,
                 question_id=question.id,
             )
+            last_attempt = attempts[-1] if attempts else None
             has_correct_attempt = any(attempt.is_correct() for attempt in attempts)
 
-            question.ensure_attempt_available(
+            can_submit = question.can_start_attempt(
                 existing_attempts_count=len(attempts),
                 has_correct_attempt=has_correct_attempt,
             )
@@ -50,6 +51,12 @@ class StartQuestionAttemptUseCase:
                 attempt_number=len(attempts) + 1,
                 max_attempts=question.max_attempts,
                 reward_points=question.reward_points,
+                can_submit=can_submit,
+                is_solved=has_correct_attempt,
+                attempts_used=len(attempts),
+                selected_option_ids=list(last_attempt.selected_option_ids) if last_attempt else [],
+                last_result_status=last_attempt.result_status if last_attempt else None,
+                last_awarded_points=last_attempt.awarded_points if last_attempt else None,
                 answer_options=[
                     QuestionAttemptAnswerOptionDTO(
                         id=option.id,

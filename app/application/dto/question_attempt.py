@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from uuid import UUID
 
@@ -21,7 +21,14 @@ class StartQuestionAttemptDTO:
     attempt_number: int
     max_attempts: int
     reward_points: int
-    answer_options: list[QuestionAttemptAnswerOptionDTO]
+    can_submit: bool
+    is_solved: bool
+    attempts_used: int
+    selected_option_ids: list[UUID] = field(default_factory=list)
+    last_result_status: QuestionResultStatus | None = None
+    last_awarded_points: int | None = None
+    answer_options: list[QuestionAttemptAnswerOptionDTO] = field(default_factory=list)
+
 
 
 @dataclass(slots=True)

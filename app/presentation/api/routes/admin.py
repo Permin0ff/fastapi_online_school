@@ -112,9 +112,9 @@ router = APIRouter(
     },
 )
 async def create_course(
-    request: CreateCourseRequest,
-    actor: User = Depends(get_current_author_or_admin),
-    use_case: CreateCourseUseCase = Depends(get_create_course_use_case),
+        request: CreateCourseRequest,
+        actor: User = Depends(get_current_author_or_admin),
+        use_case: CreateCourseUseCase = Depends(get_create_course_use_case),
 ) -> CourseResponse:
     result = await use_case.execute(
         CreateCourseCommand(
@@ -143,10 +143,10 @@ async def create_course(
     },
 )
 async def update_course(
-    course_id: UUID,
-    request: UpdateCourseRequest,
-    actor: User = Depends(get_current_author_or_admin),
-    use_case: UpdateCourseUseCase = Depends(get_update_course_use_case),
+        course_id: UUID,
+        request: UpdateCourseRequest,
+        actor: User = Depends(get_current_author_or_admin),
+        use_case: UpdateCourseUseCase = Depends(get_update_course_use_case),
 ) -> CourseResponse:
     result = await use_case.execute(
         UpdateCourseCommand(
@@ -172,9 +172,9 @@ async def update_course(
     },
 )
 async def delete_course(
-    course_id: UUID,
-    actor: User = Depends(get_current_author_or_admin),
-    use_case: DeleteCourseUseCase = Depends(get_delete_course_use_case),
+        course_id: UUID,
+        actor: User = Depends(get_current_author_or_admin),
+        use_case: DeleteCourseUseCase = Depends(get_delete_course_use_case),
 ) -> Response:
     await use_case.execute(
         DeleteCourseCommand(
@@ -203,10 +203,10 @@ async def delete_course(
     },
 )
 async def create_module(
-    course_id: UUID,
-    request: CreateModuleRequest,
-    actor: User = Depends(get_current_author_or_admin),
-    use_case: CreateModuleUseCase = Depends(get_create_module_use_case),
+        course_id: UUID,
+        request: CreateModuleRequest,
+        actor: User = Depends(get_current_author_or_admin),
+        use_case: CreateModuleUseCase = Depends(get_create_module_use_case),
 ) -> ModuleResponse:
     result = await use_case.execute(
         CreateModuleCommand(
@@ -237,10 +237,10 @@ async def create_module(
     },
 )
 async def update_module(
-    module_id: UUID,
-    request: UpdateModuleRequest,
-    actor: User = Depends(get_current_author_or_admin),
-    use_case: UpdateModuleUseCase = Depends(get_update_module_use_case),
+        module_id: UUID,
+        request: UpdateModuleRequest,
+        actor: User = Depends(get_current_author_or_admin),
+        use_case: UpdateModuleUseCase = Depends(get_update_module_use_case),
 ) -> ModuleResponse:
     result = await use_case.execute(
         UpdateModuleCommand(
@@ -267,9 +267,9 @@ async def update_module(
     },
 )
 async def delete_module(
-    module_id: UUID,
-    actor: User = Depends(get_current_author_or_admin),
-    use_case: DeleteModuleUseCase = Depends(get_delete_module_use_case),
+        module_id: UUID,
+        actor: User = Depends(get_current_author_or_admin),
+        use_case: DeleteModuleUseCase = Depends(get_delete_module_use_case),
 ) -> Response:
     await use_case.execute(
         DeleteModuleCommand(
@@ -298,10 +298,10 @@ async def delete_module(
     },
 )
 async def create_section(
-    module_id: UUID,
-    request: CreateSectionRequest,
-    actor: User = Depends(get_current_author_or_admin),
-    use_case: CreateSectionUseCase = Depends(get_create_section_use_case),
+        module_id: UUID,
+        request: CreateSectionRequest,
+        actor: User = Depends(get_current_author_or_admin),
+        use_case: CreateSectionUseCase = Depends(get_create_section_use_case),
 ) -> SectionResponse:
     result = await use_case.execute(
         CreateSectionCommand(
@@ -332,10 +332,10 @@ async def create_section(
     },
 )
 async def update_section(
-    section_id: UUID,
-    request: UpdateSectionRequest,
-    actor: User = Depends(get_current_author_or_admin),
-    use_case: UpdateSectionUseCase = Depends(get_update_section_use_case),
+        section_id: UUID,
+        request: UpdateSectionRequest,
+        actor: User = Depends(get_current_author_or_admin),
+        use_case: UpdateSectionUseCase = Depends(get_update_section_use_case),
 ) -> SectionResponse:
     result = await use_case.execute(
         UpdateSectionCommand(
@@ -362,9 +362,9 @@ async def update_section(
     },
 )
 async def delete_section(
-    section_id: UUID,
-    actor: User = Depends(get_current_author_or_admin),
-    use_case: DeleteSectionUseCase = Depends(get_delete_section_use_case),
+        section_id: UUID,
+        actor: User = Depends(get_current_author_or_admin),
+        use_case: DeleteSectionUseCase = Depends(get_delete_section_use_case),
 ) -> Response:
     await use_case.execute(
         DeleteSectionCommand(
@@ -393,10 +393,10 @@ async def delete_section(
     },
 )
 async def create_lecture(
-    section_id: UUID,
-    request: CreateLectureRequest,
-    actor: User = Depends(get_current_author_or_admin),
-    use_case: CreateLectureUseCase = Depends(get_create_lecture_use_case),
+        section_id: UUID,
+        request: CreateLectureRequest,
+        actor: User = Depends(get_current_author_or_admin),
+        use_case: CreateLectureUseCase = Depends(get_create_lecture_use_case),
 ) -> LectureResponse:
     result = await use_case.execute(
         CreateLectureCommand(
@@ -427,10 +427,10 @@ async def create_lecture(
     },
 )
 async def update_lecture(
-    lecture_id: UUID,
-    request: UpdateLectureRequest,
-    actor: User = Depends(get_current_author_or_admin),
-    use_case: UpdateLectureUseCase = Depends(get_update_lecture_use_case),
+        lecture_id: UUID,
+        request: UpdateLectureRequest,
+        actor: User = Depends(get_current_author_or_admin),
+        use_case: UpdateLectureUseCase = Depends(get_update_lecture_use_case),
 ) -> LectureResponse:
     result = await use_case.execute(
         UpdateLectureCommand(
@@ -457,9 +457,9 @@ async def update_lecture(
     },
 )
 async def delete_lecture(
-    lecture_id: UUID,
-    actor: User = Depends(get_current_author_or_admin),
-    use_case: DeleteLectureUseCase = Depends(get_delete_lecture_use_case),
+        lecture_id: UUID,
+        actor: User = Depends(get_current_author_or_admin),
+        use_case: DeleteLectureUseCase = Depends(get_delete_lecture_use_case),
 ) -> Response:
     await use_case.execute(
         DeleteLectureCommand(
