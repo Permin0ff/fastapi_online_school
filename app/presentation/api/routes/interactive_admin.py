@@ -1,10 +1,14 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Response, status
 
 from app.application.use_cases.answer_options.create_answer_option import (
     CreateAnswerOptionCommand,
     CreateAnswerOptionUseCase,
+)
+from app.application.use_cases.answer_options.delete_answer_option import (
+    DeleteAnswerOptionCommand,
+    DeleteAnswerOptionUseCase,
 )
 from app.application.use_cases.answer_options.update_answer_option import (
     UpdateAnswerOptionCommand,
@@ -13,6 +17,10 @@ from app.application.use_cases.answer_options.update_answer_option import (
 from app.application.use_cases.questions.create_question import (
     CreateQuestionCommand,
     CreateQuestionUseCase,
+)
+from app.application.use_cases.questions.delete_question import (
+    DeleteQuestionCommand,
+    DeleteQuestionUseCase,
 )
 from app.application.use_cases.questions.update_question import (
     UpdateQuestionCommand,
@@ -23,6 +31,8 @@ from app.presentation.api.dependencies import (
     get_create_answer_option_use_case,
     get_create_question_use_case,
     get_current_author_or_admin,
+    get_delete_answer_option_use_case,
+    get_delete_question_use_case,
     get_update_answer_option_use_case,
     get_update_question_use_case,
 )
@@ -105,6 +115,26 @@ async def update_question(
     return QuestionResponse.model_validate(result)
 
 
+@router.delete(
+    '/questions/{question_id}',
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary='Delete question',
+    description='Deletes a question if it has not been used in student attempts yet.',
+)
+async def delete_question(
+    question_id: UUID,
+    actor: User = Depends(get_current_author_or_admin),
+    use_case: DeleteQuestionUseCase = Depends(get_delete_question_use_case),
+) -> Response:
+    await use_case.execute(
+        DeleteQuestionCommand(
+            actor=actor,
+            question_id=question_id,
+        )
+    )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 @router.post(
     '/questions/{question_id}/answer-options',
     response_model=AnswerOptionResponse,
@@ -152,3 +182,23 @@ async def update_answer_option(
         )
     )
     return AnswerOptionResponse.model_validate(result)
+
+
+@router.delete(
+    '/answer-options/{answer_option_id}',
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary='Delete answer option',
+    description='Deletes an answer option if it keeps the question valid and unused.',
+)
+async def delete_answer_option(
+    answer_option_id: UUID,
+    actor: User = Depends(get_current_author_or_admin),
+    use_case: DeleteAnswerOptionUseCase = Depends(get_delete_answer_option_use_case),
+) -> Response:
+    await use_case.execute(
+        DeleteAnswerOptionCommand(
+            actor=actor,
+            answer_option_id=answer_option_id,
+        )
+    )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

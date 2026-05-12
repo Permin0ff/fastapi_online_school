@@ -37,10 +37,14 @@ from app.infrastructure.security.password_hasher import PwdlibPasswordHasher
 from app.application.use_cases.answer_options.create_answer_option import (
     CreateAnswerOptionUseCase,
 )
+from app.application.use_cases.answer_options.delete_answer_option import (
+    DeleteAnswerOptionUseCase,
+)
 from app.application.use_cases.answer_options.update_answer_option import (
     UpdateAnswerOptionUseCase,
 )
 from app.application.use_cases.questions.create_question import CreateQuestionUseCase
+from app.application.use_cases.questions.delete_question import DeleteQuestionUseCase
 from app.application.use_cases.questions.update_question import UpdateQuestionUseCase
 
 
@@ -239,6 +243,12 @@ def get_update_question_use_case() -> UpdateQuestionUseCase:
     )
 
 
+def get_delete_question_use_case() -> DeleteQuestionUseCase:
+    return DeleteQuestionUseCase(
+        uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
+    )
+
+
 def get_create_answer_option_use_case() -> CreateAnswerOptionUseCase:
     return CreateAnswerOptionUseCase(
         uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
@@ -247,6 +257,12 @@ def get_create_answer_option_use_case() -> CreateAnswerOptionUseCase:
 
 def get_update_answer_option_use_case() -> UpdateAnswerOptionUseCase:
     return UpdateAnswerOptionUseCase(
+        uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
+    )
+
+
+def get_delete_answer_option_use_case() -> DeleteAnswerOptionUseCase:
+    return DeleteAnswerOptionUseCase(
         uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
     )
 
