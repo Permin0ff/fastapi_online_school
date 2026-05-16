@@ -3,11 +3,12 @@ from app.application.interfaces.repositories.course_repository import CourseRepo
 from app.application.interfaces.repositories.lecture_repository import LectureRepository
 from app.application.interfaces.repositories.module_repository import ModuleRepository
 from app.application.interfaces.repositories.progress_repository import ProgressRepository
-from app.application.interfaces.repositories.question_attempt_repository import \
-    QuestionAttemptRepository
-from app.application.interfaces.repositories.section_repository import SectionRepository
-from app.application.interfaces.repositories.user_repository import UserRepository
+from app.application.interfaces.repositories.question_attempt_repository import QuestionAttemptRepository
 from app.application.interfaces.repositories.question_repository import QuestionRepository
+from app.application.interfaces.repositories.section_repository import SectionRepository
+from app.application.interfaces.repositories.task_attempt_repository import TaskAttemptRepository
+from app.application.interfaces.repositories.task_repository import TaskRepository
+from app.application.interfaces.repositories.user_repository import UserRepository
 
 __all__ = [
     'CourseRepository',
@@ -18,5 +19,7 @@ __all__ = [
     'AnswerOptionRepository',
     'UserRepository',
     'QuestionAttemptRepository',
-    'ProgressRepository'
+    'TaskRepository',
+    'TaskAttemptRepository',
+    'ProgressRepository',
 ]

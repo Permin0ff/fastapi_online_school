@@ -1,15 +1,17 @@
 from abc import ABC, abstractmethod
 
 from app.application.interfaces.repositories import (
+    AnswerOptionRepository,
     CourseRepository,
     LectureRepository,
     ModuleRepository,
-    SectionRepository,
-    UserRepository,
-    QuestionRepository,
-    AnswerOptionRepository,
+    ProgressRepository,
     QuestionAttemptRepository,
-    ProgressRepository
+    QuestionRepository,
+    SectionRepository,
+    TaskAttemptRepository,
+    TaskRepository,
+    UserRepository,
 )
 
 
@@ -22,6 +24,8 @@ class UnitOfWork(ABC):
     questions: QuestionRepository
     answer_options: AnswerOptionRepository
     question_attempts: QuestionAttemptRepository
+    tasks: TaskRepository
+    task_attempts: TaskAttemptRepository
     progress: ProgressRepository
 
     @abstractmethod

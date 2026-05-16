@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 from uuid import UUID
 
+from app.domain.entities.task_attempt import TaskAttempt
 from app.domain.exceptions import InvalidProgressError
 
 from app.domain.entities.section import Section
@@ -13,6 +14,7 @@ class Progress:
     id: UUID
     student_id: UUID
     course_id: UUID
+    completed_task_ids: list[UUID] = field(default_factory=list)
     completed_question_ids: list[UUID] = field(default_factory=list)
     completed_section_ids: list[UUID] = field(default_factory=list)
     completed_module_ids: list[UUID] = field(default_factory=list)
@@ -24,12 +26,14 @@ class Progress:
     def _validate(self) -> None:
         if len(self.completed_question_ids) != len(set(self.completed_question_ids)):
             raise InvalidProgressError('Progress cannot contain duplicate completed questions.')
+        if len(self.completed_task_ids) != len(set(self.completed_task_ids)):
+            raise InvalidProgressError('Progress cannot contain duplicate completed tasks.')
         if len(self.completed_section_ids) != len(set(self.completed_section_ids)):
             raise InvalidProgressError('Progress cannot contain duplicate completed sections.')
-        if self.total_points < 0:
-            raise InvalidProgressError('Progress total points cannot be negative.')
         if len(self.completed_module_ids) != len(set(self.completed_module_ids)):
             raise InvalidProgressError('Progress cannot contain duplicate completed modules.')
+        if self.total_points < 0:
+            raise InvalidProgressError('Progress total points cannot be negative.')
 
     def has_completed_question(self, question_id: UUID) -> bool:
         return question_id in self.completed_question_ids
@@ -61,7 +65,10 @@ class Progress:
         return True
 
     def sync_section_completion(self, section: Section) -> bool:
-        if not section.is_completed_by(self.completed_question_ids):
+        if not section.is_completed_by(
+                completed_question_ids=self.completed_question_ids,
+                completed_task_ids=self.completed_task_ids,
+        ):
             return False
 
         already_completed = self.has_completed_section(section.id)
@@ -112,3 +119,25 @@ class Progress:
                 and not self.completed_module_ids
                 and self.total_points == 0
         )
+
+    def has_completed_task(self, task_id: UUID) -> bool:
+        return task_id in self.completed_task_ids
+
+    def mark_task_completed(self, task_id: UUID) -> None:
+        if task_id not in self.completed_task_ids:
+            self.completed_task_ids.append(task_id)
+
+    def apply_correct_task_attempt(self, attempt: TaskAttempt) -> bool:
+        if attempt.student_id != self.student_id:
+            raise InvalidProgressError('Task attempt does not belong to this student.')
+
+        if not attempt.is_correct():
+            return False
+
+        already_completed = self.has_completed_task(attempt.task_id)
+        if already_completed:
+            return False
+
+        self.mark_task_completed(attempt.task_id)
+        self.add_points(attempt.awarded_points)
+        return True

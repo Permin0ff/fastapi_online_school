@@ -56,3 +56,27 @@ class QuestionAlreadySolvedError(DomainError):
 
 class InvalidProgressError(DomainError):
     pass
+
+
+class InvalidTaskError(DomainError):
+    pass
+
+
+class SectionTaskAlreadyAttachedError(DomainError):
+    pass
+
+
+class SectionTaskNotAttachedError(DomainError):
+    pass
+
+
+class InvalidTaskAttemptError(DomainError):
+    pass
+
+
+class TaskAttemptLimitExceededError(DomainError):
+    pass
+
+
+class TaskAlreadySolvedError(DomainError):
+    pass
