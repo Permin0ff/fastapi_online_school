@@ -16,7 +16,3 @@ class TaskRepository(ABC):
     @abstractmethod
     async def update(self, task: Task) -> None:
         raise NotImplementedError
-
-    @abstractmethod
-    async def delete(self, task_id: UUID) -> None:
-        raise NotImplementedError
