@@ -80,3 +80,34 @@ class TaskAttemptLimitExceededError(DomainError):
 
 class TaskAlreadySolvedError(DomainError):
     pass
+
+
+class InvalidCodeTaskError(DomainError):
+    pass
+
+
+class SectionCodeTaskAlreadyAttachedError(DomainError):
+    pass
+
+
+class SectionCodeTaskNotAttachedError(DomainError):
+    pass
+
+
+class InvalidCodeSubmissionError(DomainError):
+    pass
+
+
+class CodeSubmissionLimitExceededError(DomainError):
+    pass
+
+
+class CodeTaskAlreadySolvedError(DomainError):
+    pass
+
+
+class InvalidTestCaseError(DomainError):
+    pass
+
+class InvalidExecutionResultError(DomainError):
+    pass

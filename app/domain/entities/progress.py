@@ -14,6 +14,7 @@ class Progress:
     id: UUID
     student_id: UUID
     course_id: UUID
+    completed_code_task_ids: list[UUID] = field(default_factory=list)
     completed_task_ids: list[UUID] = field(default_factory=list)
     completed_question_ids: list[UUID] = field(default_factory=list)
     completed_section_ids: list[UUID] = field(default_factory=list)
@@ -68,12 +69,15 @@ class Progress:
         if not section.is_completed_by(
                 completed_question_ids=self.completed_question_ids,
                 completed_task_ids=self.completed_task_ids,
+                completed_code_task_ids=self.completed_code_task_ids,
         ):
             return False
 
-        already_completed = self.has_completed_section(section.id)
-        self.mark_section_completed(section.id)
-        return not already_completed
+        if section.id in self.completed_section_ids:
+            return False
+
+        self.completed_section_ids.append(section.id)
+        return True
 
     def completed_sections_count(self) -> int:
         return len(self.completed_section_ids)
@@ -140,4 +144,12 @@ class Progress:
 
         self.mark_task_completed(attempt.task_id)
         self.add_points(attempt.awarded_points)
+        return True
+
+    def complete_code_task(self, code_task_id: UUID, reward_points: int) -> bool:
+        if code_task_id in self.completed_code_task_ids:
+            return False
+
+        self.completed_code_task_ids.append(code_task_id)
+        self.total_points += reward_points
         return True

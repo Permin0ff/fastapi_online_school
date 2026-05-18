@@ -12,6 +12,9 @@ from app.application.interfaces.repositories import (
     TaskAttemptRepository,
     TaskRepository,
     UserRepository,
+    CodeTaskRepository,
+    TestCaseRepository,
+    CodeSubmissionRepository,
 )
 
 
@@ -27,6 +30,9 @@ class UnitOfWork(ABC):
     tasks: TaskRepository
     task_attempts: TaskAttemptRepository
     progress: ProgressRepository
+    code_tasks: CodeTaskRepository
+    test_cases: TestCaseRepository
+    code_submissions: CodeSubmissionRepository
 
     @abstractmethod
     async def __aenter__(self) -> 'UnitOfWork':
