@@ -57,6 +57,8 @@ class CodeTaskNotFoundError(ApplicationError):
 class CodeTaskAlreadyUsedError(ApplicationError):
     pass
 
-
 class TestCaseNotFoundError(ApplicationError):
+    pass
+
+class RetryableExecutionError(ApplicationError):
     pass

@@ -43,6 +43,14 @@ class Settings(BaseSettings):
         default=30,
         validation_alias='JWT_ACCESS_TOKEN_EXPIRE_MINUTES',
     )
+    redis_url: str = Field(
+        default='redis://localhost:6379/0',
+        validation_alias='REDIS_URL',
+    )
+    submission_queue_name: str = Field(
+        default='code-submissions',
+        validation_alias='SUBMISSION_QUEUE_NAME',
+    )
 
     @property
     def api(self) -> ApiSettings:

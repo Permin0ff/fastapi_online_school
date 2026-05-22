@@ -9,6 +9,7 @@ from app.application.services.course_access_service import CourseAccessService
 from app.domain.entities.code_task import CodeTask
 from app.domain.exceptions import InvalidCodeTaskError
 
+
 @dataclass(slots=True)
 class UpdateCodeTaskCommand:
     actor: User

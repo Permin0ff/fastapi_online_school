@@ -35,6 +35,8 @@ class Progress:
             raise InvalidProgressError('Progress cannot contain duplicate completed modules.')
         if self.total_points < 0:
             raise InvalidProgressError('Progress total points cannot be negative.')
+        if len(self.completed_code_task_ids) != len(set(self.completed_code_task_ids)):
+            raise InvalidProgressError('Progress cannot contain duplicate completed code tasks.')
 
     def has_completed_question(self, question_id: UUID) -> bool:
         return question_id in self.completed_question_ids
@@ -73,11 +75,9 @@ class Progress:
         ):
             return False
 
-        if section.id in self.completed_section_ids:
-            return False
-
-        self.completed_section_ids.append(section.id)
-        return True
+        already_completed = self.has_completed_section(section.id)
+        self.mark_section_completed(section.id)
+        return not already_completed
 
     def completed_sections_count(self) -> int:
         return len(self.completed_section_ids)
@@ -119,6 +119,8 @@ class Progress:
     def is_empty(self) -> bool:
         return (
                 not self.completed_question_ids
+                and not self.completed_task_ids
+                and not self.completed_code_task_ids
                 and not self.completed_section_ids
                 and not self.completed_module_ids
                 and self.total_points == 0
@@ -146,10 +148,17 @@ class Progress:
         self.add_points(attempt.awarded_points)
         return True
 
+    def has_completed_code_task(self, code_task_id: UUID) -> bool:
+        return code_task_id in self.completed_code_task_ids
+
+    def mark_code_task_completed(self, code_task_id: UUID) -> None:
+        if code_task_id not in self.completed_code_task_ids:
+            self.completed_code_task_ids.append(code_task_id)
+
     def complete_code_task(self, code_task_id: UUID, reward_points: int) -> bool:
-        if code_task_id in self.completed_code_task_ids:
+        if self.has_completed_code_task(code_task_id):
             return False
 
-        self.completed_code_task_ids.append(code_task_id)
-        self.total_points += reward_points
+        self.mark_code_task_completed(code_task_id)
+        self.add_points(reward_points)
         return True

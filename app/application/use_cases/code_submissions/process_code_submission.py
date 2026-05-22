@@ -17,10 +17,10 @@ class ProcessCodeSubmissionCommand:
 
 class ProcessCodeSubmissionUseCase:
     def __init__(
-            self,
-            uow: UnitOfWork,
-            execution_gateway: CodeExecutionGateway,
-            complete_use_case: CompleteCodeSubmissionUseCase,
+        self,
+        uow: UnitOfWork,
+        execution_gateway: CodeExecutionGateway,
+        complete_use_case: CompleteCodeSubmissionUseCase,
     ) -> None:
         self.uow = uow
         self.execution_gateway = execution_gateway
@@ -43,7 +43,7 @@ class ProcessCodeSubmissionUseCase:
                 await self.uow.code_submissions.update(submission)
                 await self.uow.commit()
 
-        result = await self.execution_gateway.execute(submission, test_cases)
+        result = await self.execution_gateway.execute(code_task, submission, test_cases)
 
         await self.complete_use_case.execute(
             CompleteCodeSubmissionCommand(

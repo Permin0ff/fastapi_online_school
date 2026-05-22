@@ -1,6 +1,6 @@
 import asyncio
 
-from app.infrastructure.workers.code_submission_worker import CodeSubmissionWorker
+from app.bootstrap.build_code_submission_worker import build_code_submission_worker
 
 
 async def main() -> None:
