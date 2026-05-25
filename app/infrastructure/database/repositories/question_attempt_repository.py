@@ -3,7 +3,8 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.application.interfaces.repositories.question_attempt_repository import QuestionAttemptRepository
+from app.application.interfaces.repositories.question_attempt_repository import \
+    QuestionAttemptRepository
 from app.domain.entities.question_attempt import QuestionAttempt
 from app.infrastructure.database.mappers.question_attempt_mapper import QuestionAttemptMapper
 from app.infrastructure.database.models.question_attempt_model import QuestionAttemptModel
@@ -20,9 +21,9 @@ class SqlAlchemyQuestionAttemptRepository(QuestionAttemptRepository):
         return None if model is None else QuestionAttemptMapper.to_domain(model)
 
     async def get_by_student_and_question(
-        self,
-        student_id: UUID,
-        question_id: UUID,
+            self,
+            student_id: UUID,
+            question_id: UUID,
     ) -> list[QuestionAttempt]:
         stmt = (
             select(QuestionAttemptModel)
