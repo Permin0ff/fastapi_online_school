@@ -2,6 +2,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
+from app.domain.entities.course import CourseStatus
+
 
 class CourseBaseResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -9,6 +11,7 @@ class CourseBaseResponse(BaseModel):
     id: UUID
     title: str
     description: str
+    status: CourseStatus
 
 
 class CourseListItemResponse(CourseBaseResponse):

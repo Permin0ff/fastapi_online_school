@@ -48,7 +48,7 @@ class GetCourseStructureUseCase:
 
     async def execute(self, query: GetCourseStructureQuery) -> CourseStructureDTO | None:
         course = await self.course_repository.get_by_id(query.course_id)
-        if course is None:
+        if course is None or not course.is_publicly_visible():
             raise CourseNotFoundError("Course not found.")
 
         modules = await self.module_repository.get_by_ids(course.module_ids)
@@ -118,5 +118,6 @@ class GetCourseStructureUseCase:
             id=course.id,
             title=course.title,
             description=course.description,
+            status=course.status,
             modules=module_dtos,
         )

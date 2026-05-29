@@ -18,6 +18,6 @@ class GetCourseUseCase:
 
     async def execute(self, query: GetCourseQuery) -> Course:
         course = await self.course_repository.get_by_id(query.course_id)
-        if course is None:
-            raise CourseNotFoundError("Course not found.")
+        if course is None or not course.is_publicly_visible():  # New
+            raise CourseNotFoundError('Course not found.')
         return course

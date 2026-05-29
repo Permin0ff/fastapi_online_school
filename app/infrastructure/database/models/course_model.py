@@ -16,6 +16,7 @@ class CourseModel(Base):
     description: Mapped[str] = mapped_column(String)
 
     author = relationship("UserModel", back_populates="courses")
+    status: Mapped[str] = mapped_column(String(32), default='draft', index=True)
 
     modules = relationship(
         "ModuleModel",

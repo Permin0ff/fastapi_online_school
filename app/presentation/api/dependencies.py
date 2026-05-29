@@ -63,7 +63,8 @@ from app.application.use_cases.code_tasks.create_code_task import CreateCodeTask
 from app.application.use_cases.code_tasks.update_code_task import UpdateCodeTaskUseCase
 from app.application.use_cases.test_cases.create_test_case import CreateTestCaseUseCase
 from app.application.use_cases.test_cases.update_test_case import UpdateTestCaseUseCase
-
+from app.application.use_cases.courses.archive_course import ArchiveCourseUseCase
+from app.application.use_cases.courses.publish_course import PublishCourseUseCase
 
 http_bearer = HTTPBearer(auto_error=False)
 
@@ -386,5 +387,14 @@ def get_get_code_task_use_case(
     return GetCodeTaskUseCase(code_task_repository=uow.code_tasks)
 
 
+def get_publish_course_use_case() -> PublishCourseUseCase:
+    return PublishCourseUseCase(
+        uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
+    )
 
+
+def get_archive_course_use_case() -> ArchiveCourseUseCase:
+    return ArchiveCourseUseCase(
+        uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
+    )
 
