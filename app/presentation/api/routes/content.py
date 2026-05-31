@@ -9,11 +9,16 @@ from app.application.use_cases.courses.get_course_structure import (
 )
 from app.application.use_cases.courses.get_courses import GetCoursesQuery, GetCoursesUseCase
 from app.application.use_cases.lectures.get_lecture import GetLectureQuery, GetLectureUseCase
+from app.domain.entities.user import User
 from app.presentation.api.dependencies import (
+    get_current_user_or_none,
+    get_get_code_task_use_case,
     get_get_course_structure_use_case,
     get_get_course_use_case,
     get_get_courses_use_case,
     get_get_lecture_use_case,
+    get_get_question_use_case,
+    get_get_task_use_case,
 )
 from app.presentation.api.schemas import (
     CourseListItemResponse,
@@ -53,9 +58,15 @@ async def get_courses(
 )
 async def get_course(
         course_id: UUID,
+        current_user: User | None = Depends(get_current_user_or_none),
         use_case: GetCourseUseCase = Depends(get_get_course_use_case),
 ) -> CourseResponse:
-    result = await use_case.execute(GetCourseQuery(course_id=course_id))
+    result = await use_case.execute(
+        GetCourseQuery(
+            course_id=course_id,
+            actor=current_user,
+        )
+    )
     return CourseResponse.model_validate(result)
 
 
@@ -76,9 +87,15 @@ async def get_course(
 )
 async def get_course_structure(
         course_id: UUID,
+        current_user: User | None = Depends(get_current_user_or_none),
         use_case: GetCourseStructureUseCase = Depends(get_get_course_structure_use_case),
 ) -> CourseStructureResponse:
-    result = await use_case.execute(GetCourseStructureQuery(course_id=course_id))
+    result = await use_case.execute(
+        GetCourseStructureQuery(
+            course_id=course_id,
+            actor=current_user,
+        )
+    )
     return CourseStructureResponse.model_validate(result)
 
 
@@ -96,9 +113,15 @@ async def get_course_structure(
 )
 async def get_lecture(
         lecture_id: UUID,
+        current_user: User | None = Depends(get_current_user_or_none),
         use_case: GetLectureUseCase = Depends(get_get_lecture_use_case),
 ) -> LectureResponse:
-    result = await use_case.execute(GetLectureQuery(lecture_id=lecture_id))
+    result = await use_case.execute(
+        GetLectureQuery(
+            lecture_id=lecture_id,
+            actor=current_user,
+        )
+    )
     return LectureResponse.model_validate(result)
 
 
@@ -111,16 +134,13 @@ from app.application.use_cases.code_tasks.get_code_task import (
     GetCodeTaskQuery,
     GetCodeTaskUseCase,
 )
-from app.presentation.api.dependencies import (
-    get_get_code_task_use_case,
-    get_get_question_use_case,
-    get_get_task_use_case,
-)
+
 from app.presentation.api.schemas import (
     CodeTaskDetailsResponse,
     QuestionDetailsResponse,
     TaskDetailsResponse,
 )
+
 
 @router.get(
     '/questions/{question_id}',
@@ -129,10 +149,16 @@ from app.presentation.api.schemas import (
     description='Returns the content of a single question with public answer options.',
 )
 async def get_question(
-    question_id: UUID,
-    use_case: GetQuestionUseCase = Depends(get_get_question_use_case),
+        question_id: UUID,
+        current_user: User | None = Depends(get_current_user_or_none),
+        use_case: GetQuestionUseCase = Depends(get_get_question_use_case),
 ) -> QuestionDetailsResponse:
-    result = await use_case.execute(GetQuestionQuery(question_id=question_id))
+    result = await use_case.execute(
+        GetQuestionQuery(
+            question_id=question_id,
+            actor=current_user,
+        )
+    )
     return QuestionDetailsResponse.model_validate(result)
 
 
@@ -143,10 +169,16 @@ async def get_question(
     description='Returns the content of a single task without author check configuration.',
 )
 async def get_task(
-    task_id: UUID,
-    use_case: GetTaskUseCase = Depends(get_get_task_use_case),
+        task_id: UUID,
+        current_user: User | None = Depends(get_current_user_or_none),
+        use_case: GetTaskUseCase = Depends(get_get_task_use_case),
 ) -> TaskDetailsResponse:
-    result = await use_case.execute(GetTaskQuery(task_id=task_id))
+    result = await use_case.execute(
+        GetTaskQuery(
+            task_id=task_id,
+            actor=current_user,
+        )
+    )
     return TaskDetailsResponse.model_validate(result)
 
 
@@ -157,8 +189,14 @@ async def get_task(
     description='Returns the content of a single code task and its editor configuration.',
 )
 async def get_code_task(
-    code_task_id: UUID,
-    use_case: GetCodeTaskUseCase = Depends(get_get_code_task_use_case),
+        code_task_id: UUID,
+        current_user: User | None = Depends(get_current_user_or_none),
+        use_case: GetCodeTaskUseCase = Depends(get_get_code_task_use_case),
 ) -> CodeTaskDetailsResponse:
-    result = await use_case.execute(GetCodeTaskQuery(code_task_id=code_task_id))
+    result = await use_case.execute(
+        GetCodeTaskQuery(
+            code_task_id=code_task_id,
+            actor=current_user,
+        )
+    )
     return CodeTaskDetailsResponse.model_validate(result)

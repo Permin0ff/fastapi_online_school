@@ -47,7 +47,6 @@ from app.application.use_cases.questions.create_question import CreateQuestionUs
 from app.application.use_cases.questions.delete_question import DeleteQuestionUseCase
 from app.application.use_cases.questions.update_question import UpdateQuestionUseCase
 
-
 from app.application.use_cases.question_attempts.get_question_attempt_result import (
     GetQuestionAttemptResultUseCase,
 )
@@ -64,7 +63,15 @@ from app.application.use_cases.code_tasks.update_code_task import UpdateCodeTask
 from app.application.use_cases.test_cases.create_test_case import CreateTestCaseUseCase
 from app.application.use_cases.test_cases.update_test_case import UpdateTestCaseUseCase
 from app.application.use_cases.courses.archive_course import ArchiveCourseUseCase
+
 from app.application.use_cases.courses.publish_course import PublishCourseUseCase
+from app.application.use_cases.courses.get_course_publication_readiness import (
+    GetCoursePublicationReadinessUseCase,
+)
+
+from app.application.services.course_content_access_service import (
+    CourseContentAccessService,
+)
 
 http_bearer = HTTPBearer(auto_error=False)
 
@@ -83,7 +90,14 @@ def get_get_courses_use_case(
 def get_get_course_use_case(
         uow: SqlAlchemyUnitOfWork = Depends(get_uow),
 ) -> GetCourseUseCase:
-    return GetCourseUseCase(course_repository=uow.courses)
+    return GetCourseUseCase(
+        course_repository=uow.courses,
+        access_service=CourseContentAccessService(
+            course_repository=uow.courses,
+            module_repository=uow.modules,
+            section_repository=uow.sections,
+        ),
+    )
 
 
 def get_get_course_structure_use_case(
@@ -96,13 +110,25 @@ def get_get_course_structure_use_case(
         lecture_repository=uow.lectures,
         task_repository=uow.tasks,
         code_task_repository=uow.code_tasks,
+        access_service=CourseContentAccessService(
+            course_repository=uow.courses,
+            module_repository=uow.modules,
+            section_repository=uow.sections,
+        ),
     )
 
 
 def get_get_lecture_use_case(
         uow: SqlAlchemyUnitOfWork = Depends(get_uow),
 ) -> GetLectureUseCase:
-    return GetLectureUseCase(lecture_repository=uow.lectures)
+    return GetLectureUseCase(
+        lecture_repository=uow.lectures,
+        access_service=CourseContentAccessService(
+            course_repository=uow.courses,
+            module_repository=uow.modules,
+            section_repository=uow.sections,
+        ),
+    )
 
 
 def get_create_course_use_case() -> CreateCourseUseCase:
@@ -328,9 +354,12 @@ def get_update_test_case_use_case() -> UpdateTestCaseUseCase:
         uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
     )
 
+
 from app.application.use_cases.task_attempts.submit_task_answer import SubmitTaskAnswerUseCase
-from app.application.use_cases.code_submissions.submit_code_submission import SubmitCodeSubmissionUseCase
+from app.application.use_cases.code_submissions.submit_code_submission import \
+    SubmitCodeSubmissionUseCase
 from app.bootstrap.build_submission_queue import build_submission_queue
+
 
 def get_submit_task_answer_use_case() -> SubmitTaskAnswerUseCase:
     return SubmitTaskAnswerUseCase(
@@ -344,12 +373,14 @@ def get_submit_code_submission_use_case() -> SubmitCodeSubmissionUseCase:
         submission_queue=build_submission_queue(),
     )
 
+
 from app.application.use_cases.code_submissions.get_code_submission import (
     GetCodeSubmissionUseCase,
 )
 from app.application.use_cases.code_submissions.list_code_submissions import (
     ListCodeSubmissionsUseCase,
 )
+
 
 def get_get_code_submission_use_case() -> GetCodeSubmissionUseCase:
     return GetCodeSubmissionUseCase(
@@ -362,9 +393,11 @@ def get_list_code_submissions_use_case() -> ListCodeSubmissionsUseCase:
         uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
     )
 
+
 from app.application.use_cases.questions.get_question import GetQuestionUseCase
 from app.application.use_cases.tasks.get_task import GetTaskUseCase
 from app.application.use_cases.code_tasks.get_code_task import GetCodeTaskUseCase
+
 
 def get_get_question_use_case(
         uow: SqlAlchemyUnitOfWork = Depends(get_uow),
@@ -372,19 +405,38 @@ def get_get_question_use_case(
     return GetQuestionUseCase(
         question_repository=uow.questions,
         answer_option_repository=uow.answer_options,
+        access_service=CourseContentAccessService(
+            course_repository=uow.courses,
+            module_repository=uow.modules,
+            section_repository=uow.sections,
+        ),
     )
 
 
 def get_get_task_use_case(
         uow: SqlAlchemyUnitOfWork = Depends(get_uow),
 ) -> GetTaskUseCase:
-    return GetTaskUseCase(task_repository=uow.tasks)
+    return GetTaskUseCase(
+        task_repository=uow.tasks,
+        access_service=CourseContentAccessService(
+            course_repository=uow.courses,
+            module_repository=uow.modules,
+            section_repository=uow.sections,
+        ),
+    )
 
 
 def get_get_code_task_use_case(
         uow: SqlAlchemyUnitOfWork = Depends(get_uow),
 ) -> GetCodeTaskUseCase:
-    return GetCodeTaskUseCase(code_task_repository=uow.code_tasks)
+    return GetCodeTaskUseCase(
+        code_task_repository=uow.code_tasks,
+        access_service=CourseContentAccessService(
+            course_repository=uow.courses,
+            module_repository=uow.modules,
+            section_repository=uow.sections,
+        ),
+    )
 
 
 def get_publish_course_use_case() -> PublishCourseUseCase:
@@ -398,3 +450,34 @@ def get_archive_course_use_case() -> ArchiveCourseUseCase:
         uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
     )
 
+
+def get_get_course_publication_readiness_use_case() -> GetCoursePublicationReadinessUseCase:
+    return GetCoursePublicationReadinessUseCase(
+        uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
+    )
+
+
+
+from fastapi import Depends, Security
+
+async def get_current_user_or_none(
+        credentials: HTTPAuthorizationCredentials | None = Security(http_bearer),
+        uow: SqlAlchemyUnitOfWork = Depends(get_uow),
+        token_service: TokenService = Depends(get_token_service),
+) -> User | None:
+    if credentials is None:
+        return None
+
+    if credentials.scheme.lower() != 'bearer':
+        raise AuthenticationError('Authentication scheme must be Bearer.')
+
+    try:
+        user_id = token_service.get_user_id(credentials.credentials)
+    except InvalidTokenError as exc:
+        raise AuthenticationError(str(exc)) from exc
+
+    user = await uow.users.get_by_id(user_id)
+    if user is None:
+        raise AuthenticationError('User from token was not found.')
+
+    return user

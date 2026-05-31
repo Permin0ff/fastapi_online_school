@@ -64,6 +64,12 @@ from app.presentation.api.schemas.code_submissions import (
     SubmitCodeSubmissionRequest,
 )
 
+from app.presentation.api.schemas.course_publication import (
+    CoursePublicationErrorResponse,
+    CoursePublicationIssueResponse,
+    CoursePublicationReadinessResponse,
+)
+
 __all__ = [
     "CourseListItemResponse",
     "CourseResponse",
@@ -115,4 +121,7 @@ __all__ = [
     "CodeTaskDetailsResponse",
     "QuestionDetailsResponse",
     "TaskDetailsResponse",
+    'CoursePublicationIssueResponse',
+    'CoursePublicationReadinessResponse',
+    'CoursePublicationErrorResponse',
 ]

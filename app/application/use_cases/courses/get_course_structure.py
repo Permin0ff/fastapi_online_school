@@ -2,17 +2,6 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from app.application.dto.course_structure import (
-    CourseStructureDTO,
-    LectureStructureDTO,
-    ModuleStructureDTO,
-    SectionStructureDTO,
-)
-from app.application.exceptions import CourseNotFoundError
-from app.application.interfaces.repositories.course_repository import CourseRepository
-from app.application.interfaces.repositories.lecture_repository import LectureRepository
-from app.application.interfaces.repositories.module_repository import ModuleRepository
-from app.application.interfaces.repositories.section_repository import SectionRepository
-from app.application.dto.course_structure import (
     CodeTaskStructureDTO,
     CourseStructureDTO,
     LectureStructureDTO,
@@ -20,13 +9,23 @@ from app.application.dto.course_structure import (
     SectionStructureDTO,
     TaskStructureDTO,
 )
+from app.application.exceptions import CourseNotFoundError
 from app.application.interfaces.repositories.code_task_repository import CodeTaskRepository
+from app.application.interfaces.repositories.course_repository import CourseRepository
+from app.application.interfaces.repositories.lecture_repository import LectureRepository
+from app.application.interfaces.repositories.module_repository import ModuleRepository
+from app.application.interfaces.repositories.section_repository import SectionRepository
 from app.application.interfaces.repositories.task_repository import TaskRepository
+from app.application.services.course_content_access_service import (
+    CourseContentAccessService,
+)
+from app.domain.entities.user import User
 
 
 @dataclass(slots=True)
 class GetCourseStructureQuery:
     course_id: UUID
+    actor: User | None = None
 
 
 class GetCourseStructureUseCase:
@@ -38,6 +37,7 @@ class GetCourseStructureUseCase:
         lecture_repository: LectureRepository,
         task_repository: TaskRepository,
         code_task_repository: CodeTaskRepository,
+        access_service: CourseContentAccessService,
     ) -> None:
         self.course_repository = course_repository
         self.module_repository = module_repository
@@ -45,11 +45,19 @@ class GetCourseStructureUseCase:
         self.lecture_repository = lecture_repository
         self.task_repository = task_repository
         self.code_task_repository = code_task_repository
+        self.access_service = access_service
 
-    async def execute(self, query: GetCourseStructureQuery) -> CourseStructureDTO | None:
+    async def execute(self, query: GetCourseStructureQuery) -> CourseStructureDTO:
         course = await self.course_repository.get_by_id(query.course_id)
-        if course is None or not course.is_publicly_visible():
-            raise CourseNotFoundError("Course not found.")
+        if course is None:
+            raise CourseNotFoundError('Course not found.')
+
+        can_view = await self.access_service.can_view_course(
+            course_id=course.id,
+            actor=query.actor,
+        )
+        if not can_view:
+            raise CourseNotFoundError('Course not found.')
 
         modules = await self.module_repository.get_by_ids(course.module_ids)
         module_dtos: list[ModuleStructureDTO] = []
@@ -81,6 +89,7 @@ class GetCourseStructureUseCase:
                     )
                     for code_task in sorted(code_tasks, key=lambda item: item.position)
                 ]
+
                 lecture_dtos = [
                     LectureStructureDTO(
                         id=lecture.id,
@@ -89,6 +98,7 @@ class GetCourseStructureUseCase:
                     )
                     for lecture in sorted(lectures, key=lambda item: item.position)
                 ]
+
                 section_dtos.append(
                     SectionStructureDTO(
                         id=section.id,
