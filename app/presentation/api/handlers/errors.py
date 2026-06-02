@@ -29,7 +29,7 @@ def build_error_response(error: str, message: str, status_code: int) -> JSONResp
     return JSONResponse(status_code=status_code, content=payload.model_dump())
 
 
-async def domain_error_handler(request: Request, exc: DomainError) -> JSONResponse:
+async def domain_error_handler(request: Request, exc: Exception) -> JSONResponse:
     return build_error_response(
         error="domain_error",
         message=str(exc),
@@ -37,7 +37,7 @@ async def domain_error_handler(request: Request, exc: DomainError) -> JSONRespon
     )
 
 
-async def application_error_handler(request: Request, exc: ApplicationError) -> JSONResponse:
+async def application_error_handler(request: Request, exc: Exception) -> JSONResponse:
     return build_error_response(
         error="application_error",
         message=str(exc),
@@ -45,7 +45,7 @@ async def application_error_handler(request: Request, exc: ApplicationError) -> 
     )
 
 
-async def course_not_found_handler(request: Request, exc: CourseNotFoundError) -> JSONResponse:
+async def course_not_found_handler(request: Request, exc: Exception) -> JSONResponse:
     return build_error_response(
         error="course_not_found",
         message=str(exc),
@@ -53,7 +53,7 @@ async def course_not_found_handler(request: Request, exc: CourseNotFoundError) -
     )
 
 
-async def module_not_found_handler(request: Request, exc: ModuleNotFoundError) -> JSONResponse:
+async def module_not_found_handler(request: Request, exc: Exception) -> JSONResponse:
     return build_error_response(
         error="module_not_found",
         message=str(exc),
@@ -61,7 +61,7 @@ async def module_not_found_handler(request: Request, exc: ModuleNotFoundError) -
     )
 
 
-async def section_not_found_handler(request: Request, exc: SectionNotFoundError) -> JSONResponse:
+async def section_not_found_handler(request: Request, exc: Exception) -> JSONResponse:
     return build_error_response(
         error="section_not_found",
         message=str(exc),
@@ -69,7 +69,7 @@ async def section_not_found_handler(request: Request, exc: SectionNotFoundError)
     )
 
 
-async def lecture_not_found_handler(request: Request, exc: LectureNotFoundError) -> JSONResponse:
+async def lecture_not_found_handler(request: Request, exc: Exception) -> JSONResponse:
     return build_error_response(
         error="lecture_not_found",
         message=str(exc),
@@ -77,7 +77,7 @@ async def lecture_not_found_handler(request: Request, exc: LectureNotFoundError)
     )
 
 
-async def authentication_error_handler(request: Request, exc: AuthenticationError) -> JSONResponse:
+async def authentication_error_handler(request: Request, exc: Exception) -> JSONResponse:
     return build_error_response(
         error="authentication_error",
         message=str(exc),
@@ -87,7 +87,7 @@ async def authentication_error_handler(request: Request, exc: AuthenticationErro
 
 async def application_permission_denied_handler(
     request: Request,
-    exc: ApplicationPermissionDeniedError,
+    exc: Exception,
 ) -> JSONResponse:
     return build_error_response(
         error="permission_denied",
@@ -98,7 +98,7 @@ async def application_permission_denied_handler(
 
 async def presentation_permission_denied_handler(
     request: Request,
-    exc: PresentationPermissionDeniedError,
+    exc: Exception,
 ) -> JSONResponse:
     return build_error_response(
         error="permission_denied",
@@ -107,7 +107,7 @@ async def presentation_permission_denied_handler(
     )
 
 
-async def question_not_found_handler(request: Request, exc: QuestionNotFoundError) -> JSONResponse:
+async def question_not_found_handler(request: Request, exc: Exception) -> JSONResponse:
     return build_error_response(
         error="question_not_found",
         message=str(exc),
@@ -117,7 +117,7 @@ async def question_not_found_handler(request: Request, exc: QuestionNotFoundErro
 
 async def answer_option_not_found_handler(
     request: Request,
-    exc: AnswerOptionNotFoundError,
+    exc: Exception,
 ) -> JSONResponse:
     return build_error_response(
         error="answer_option_not_found",
@@ -128,7 +128,7 @@ async def answer_option_not_found_handler(
 
 async def question_attempt_not_found_handler(
     request: Request,
-    exc: QuestionAttemptNotFoundError,
+    exc: Exception,
 ) -> JSONResponse:
     return build_error_response(
         error="question_attempt_not_found",
@@ -145,7 +145,7 @@ from app.application.exceptions import (
 )
 
 
-async def task_not_found_handler(request: Request, exc: TaskNotFoundError) -> JSONResponse:
+async def task_not_found_handler(request: Request, exc: Exception) -> JSONResponse:
     return build_error_response(
         error='task_not_found',
         message=str(exc),
@@ -155,7 +155,7 @@ async def task_not_found_handler(request: Request, exc: TaskNotFoundError) -> JS
 
 async def code_task_not_found_handler(
     request: Request,
-    exc: CodeTaskNotFoundError,
+    exc: Exception,
 ) -> JSONResponse:
     return build_error_response(
         error='code_task_not_found',
@@ -166,7 +166,7 @@ async def code_task_not_found_handler(
 
 async def test_case_not_found_handler(
     request: Request,
-    exc: TestCaseNotFoundError,
+    exc: Exception,
 ) -> JSONResponse:
     return build_error_response(
         error='test_case_not_found',
@@ -177,7 +177,7 @@ async def test_case_not_found_handler(
 
 async def code_submission_not_found_handler(
     request: Request,
-    exc: CodeSubmissionNotFoundError,
+    exc: Exception,
 ) -> JSONResponse:
     return build_error_response(
         error='code_submission_not_found',
@@ -187,7 +187,7 @@ async def code_submission_not_found_handler(
 
 async def course_publication_not_ready_handler(
     request: Request,
-    exc: CoursePublicationNotReadyError,
+    exc: Exception,
 ) -> JSONResponse:
     payload = CoursePublicationErrorResponse(
         error='course_publication_not_ready',
