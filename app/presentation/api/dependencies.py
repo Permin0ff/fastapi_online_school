@@ -1,6 +1,6 @@
 from collections.abc import AsyncIterator
 
-from fastapi import Depends
+from fastapi import Depends, Security
 from fastapi.security import HTTPBearer
 from fastapi.security import HTTPAuthorizationCredentials
 
@@ -73,6 +73,10 @@ from app.application.services.course_content_access_service import (
     CourseContentAccessService,
 )
 
+from app.application.services.course_catalog_read_service import (
+    CourseCatalogReadService,
+)
+
 http_bearer = HTTPBearer(auto_error=False)
 
 
@@ -84,7 +88,17 @@ async def get_uow() -> AsyncIterator[SqlAlchemyUnitOfWork]:
 def get_get_courses_use_case(
         uow: SqlAlchemyUnitOfWork = Depends(get_uow),
 ) -> GetCoursesUseCase:
-    return GetCoursesUseCase(course_repository=uow.courses)
+    return GetCoursesUseCase(
+        course_repository=uow.courses,
+        catalog_read_service=CourseCatalogReadService(
+            module_repository=uow.modules,
+            section_repository=uow.sections,
+            lecture_repository=uow.lectures,
+            question_repository=uow.questions,
+            task_repository=uow.tasks,
+            code_task_repository=uow.code_tasks,
+        ),
+    )
 
 
 def get_get_course_use_case(
@@ -96,6 +110,14 @@ def get_get_course_use_case(
             course_repository=uow.courses,
             module_repository=uow.modules,
             section_repository=uow.sections,
+        ),
+        catalog_read_service=CourseCatalogReadService(
+            module_repository=uow.modules,
+            section_repository=uow.sections,
+            lecture_repository=uow.lectures,
+            question_repository=uow.questions,
+            task_repository=uow.tasks,
+            code_task_repository=uow.code_tasks,
         ),
     )
 
@@ -456,9 +478,6 @@ def get_get_course_publication_readiness_use_case() -> GetCoursePublicationReadi
         uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
     )
 
-
-
-from fastapi import Depends, Security
 
 async def get_current_user_or_none(
         credentials: HTTPAuthorizationCredentials | None = Security(http_bearer),
