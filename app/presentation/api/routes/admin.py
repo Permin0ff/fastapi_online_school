@@ -57,7 +57,6 @@ from app.application.use_cases.courses.archive_course import (
     ArchiveCourseUseCase,
 )
 
-
 from app.application.use_cases.courses.publish_course import (
     PublishCourseCommand,
     PublishCourseUseCase,
@@ -139,6 +138,11 @@ async def create_course(
             actor=actor,
             title=request.title,
             description=request.description,
+            short_description=request.short_description,
+            cover_image_url=str(
+                request.cover_image_url) if request.cover_image_url is not None else None,
+            difficulty=request.difficulty,
+            tag_names=list(request.tag_names),
         )
     )
     return CourseResponse.model_validate(result)
@@ -260,6 +264,10 @@ async def update_course(
             course_id=course_id,
             title=request.title,
             description=request.description,
+            short_description=request.short_description,
+            cover_image_url=str(request.cover_image_url) if request.cover_image_url is not None else None,
+            difficulty=request.difficulty,
+            tag_names=list(request.tag_names),
         )
     )
     return CourseResponse.model_validate(result)

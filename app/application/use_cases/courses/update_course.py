@@ -3,7 +3,7 @@ from uuid import UUID
 
 from app.application.exceptions import CourseNotFoundError, PermissionDeniedError
 from app.application.interfaces.unit_of_work import UnitOfWork
-from app.domain.entities.course import Course
+from app.domain.entities.course import Course, CourseDifficulty
 from app.domain.entities.user import User
 
 
@@ -13,6 +13,10 @@ class UpdateCourseCommand:
     course_id: UUID
     title: str
     description: str
+    short_description: str = ''
+    cover_image_url: str | None = None
+    difficulty: CourseDifficulty = CourseDifficulty.BEGINNER
+    tag_names: list[str] | None = None
 
 
 class UpdateCourseUseCase:
@@ -29,6 +33,12 @@ class UpdateCourseUseCase:
                 raise PermissionDeniedError('User cannot manage this course.')
 
             course.update(title=command.title, description=command.description)
+            course.update_metadata(
+                cover_image_url=command.cover_image_url,
+                short_description=command.short_description,
+                difficulty=command.difficulty,
+                tag_names=list(command.tag_names or []),
+            )
             await self.uow.courses.update(course)
             await self.uow.commit()
             return course
