@@ -13,7 +13,12 @@ class CourseRepository(ABC):
     async def list(self) -> list[Course]:
         raise NotImplementedError
 
+    @abstractmethod
     async def list_published(self) -> 'list[Course]':  # New
+        raise NotImplementedError
+
+    @abstractmethod
+    async def search_published(self, search: str) -> 'list[Course]':
         raise NotImplementedError
 
     @abstractmethod
