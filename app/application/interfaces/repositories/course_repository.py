@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from uuid import UUID
 
-from app.domain.entities.course import Course
+from app.domain.entities.course import Course, CourseDifficulty
 
 
 class CourseRepository(ABC):
@@ -10,15 +10,20 @@ class CourseRepository(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def list(self) -> list[Course]:
+    async def list(self) -> 'list[Course]':
         raise NotImplementedError
 
     @abstractmethod
-    async def list_published(self) -> 'list[Course]':  # New
+    async def list_published(self) -> 'list[Course]':
         raise NotImplementedError
 
     @abstractmethod
-    async def search_published(self, search: str) -> 'list[Course]':
+    async def find_published_catalog_courses(
+        self,
+        *,
+        search: str = '',
+        difficulty: CourseDifficulty | None = None,
+    ) -> 'list[Course]':
         raise NotImplementedError
 
     @abstractmethod

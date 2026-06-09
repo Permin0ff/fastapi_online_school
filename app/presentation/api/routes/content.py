@@ -9,6 +9,7 @@ from app.application.use_cases.courses.get_course_structure import (
 )
 from app.application.use_cases.courses.get_courses import GetCoursesQuery, GetCoursesUseCase
 from app.application.use_cases.lectures.get_lecture import GetLectureQuery, GetLectureUseCase
+from app.domain.entities.course import CourseDifficulty
 from app.domain.entities.user import User
 from app.presentation.api.dependencies import (
     get_current_user_or_none,
@@ -39,9 +40,17 @@ router = APIRouter(tags=["Content"])
 )
 async def get_courses(
         search: str = Query(default=''),
+        difficulty: CourseDifficulty | None = Query(default=None),
+        tag: list[str] = Query(default=[]),
         use_case: GetCoursesUseCase = Depends(get_get_courses_use_case),
 ) -> list[CourseCatalogItemResponse]:
-    result = await use_case.execute(GetCoursesQuery(search=search))
+    result = await use_case.execute(
+        GetCoursesQuery(
+            search=search,
+            difficulty=difficulty,
+            tag_names=list(tag),
+        )
+    )
     return [CourseCatalogItemResponse.model_validate(course) for course in result]
 
 
