@@ -18,6 +18,7 @@ from app.presentation.api.schemas.modules import (
     ModuleResponse,
     UpdateModuleRequest,
 )
+from app.presentation.api.schemas.profile import UserProfileResponse, UpdateMyProfileRequest
 from app.presentation.api.schemas.sections import (
     CreateSectionRequest,
     SectionResponse,
@@ -137,4 +138,6 @@ __all__ = [
     'CourseCatalogSectionPreviewResponse',
     'CourseCatalogModulePreviewResponse',
     'CourseCatalogCardResponse',
+    'UserProfileResponse',
+    'UpdateMyProfileRequest',
 ]

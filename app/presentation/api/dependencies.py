@@ -77,6 +77,10 @@ from app.application.services.course_catalog_read_service import (
     CourseCatalogReadService,
 )
 
+from app.application.use_cases.profile.get_my_profile import GetMyProfileUseCase
+from app.application.use_cases.profile.update_my_profile import UpdateMyProfileUseCase
+
+
 http_bearer = HTTPBearer(auto_error=False)
 
 
@@ -500,3 +504,13 @@ async def get_current_user_or_none(
         raise AuthenticationError('User from token was not found.')
 
     return user
+
+
+def get_get_my_profile_use_case() -> GetMyProfileUseCase:
+    return GetMyProfileUseCase()
+
+
+def get_update_my_profile_use_case(
+        uow: SqlAlchemyUnitOfWork = Depends(get_uow),
+) -> UpdateMyProfileUseCase:
+    return UpdateMyProfileUseCase(uow=uow)
