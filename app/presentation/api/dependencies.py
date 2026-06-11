@@ -76,10 +76,15 @@ from app.application.services.course_content_access_service import (
 from app.application.services.course_catalog_read_service import (
     CourseCatalogReadService,
 )
+from app.application.use_cases.profile.get_my_course_analytics import (
+    GetMyCourseAnalyticsUseCase,
+)
 
 from app.application.use_cases.profile.get_my_profile import GetMyProfileUseCase
 from app.application.use_cases.profile.update_my_profile import UpdateMyProfileUseCase
-
+from app.application.use_cases.profile.get_my_teaching_course_analytics import (
+    GetMyTeachingCourseAnalyticsUseCase,
+)
 
 http_bearer = HTTPBearer(auto_error=False)
 
@@ -514,3 +519,15 @@ def get_update_my_profile_use_case(
         uow: SqlAlchemyUnitOfWork = Depends(get_uow),
 ) -> UpdateMyProfileUseCase:
     return UpdateMyProfileUseCase(uow=uow)
+
+
+def get_get_my_course_analytics_use_case(
+        uow: SqlAlchemyUnitOfWork = Depends(get_uow),
+) -> GetMyCourseAnalyticsUseCase:
+    return GetMyCourseAnalyticsUseCase(uow=uow)
+
+
+def get_get_my_teaching_course_analytics_use_case() -> GetMyTeachingCourseAnalyticsUseCase:
+    return GetMyTeachingCourseAnalyticsUseCase(
+        uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
+    )

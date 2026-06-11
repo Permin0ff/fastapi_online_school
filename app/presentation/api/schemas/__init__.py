@@ -1,5 +1,8 @@
 from app.presentation.api.schemas.auth import RegisterUserRequest, RegisteredUserResponse, \
     LoginRequest, TokenResponse, CurrentUserResponse
+from app.presentation.api.schemas.author_course_analytics import DifficultTaskAnalyticsResponse, \
+    ProblematicCodeTaskAnalyticsResponse, AuthorModuleAnalyticsResponse, \
+    DifficultQuestionAnalyticsResponse, AuthorCourseAnalyticsResponse
 from app.presentation.api.schemas.content import (
     CourseListItemResponse,
     CourseResponse,
@@ -39,6 +42,8 @@ from app.presentation.api.schemas.question_attempts import (
     StartQuestionAttemptResponse,
     SubmitQuestionAnswerRequest,
 )
+from app.presentation.api.schemas.student_analytics import StudentModuleAnalyticsResponse, \
+    StudentWeakQuestionResponse, StudentWeakTaskResponse, StudentCourseAnalyticsResponse
 
 from app.presentation.api.schemas.tasks import (
     CreateTaskRequest,
@@ -140,4 +145,14 @@ __all__ = [
     'CourseCatalogCardResponse',
     'UserProfileResponse',
     'UpdateMyProfileRequest',
+    'StudentModuleAnalyticsResponse',
+    'StudentWeakQuestionResponse',
+    'StudentWeakTaskResponse',
+    'StudentCourseAnalyticsResponse',
+    'AuthorModuleAnalyticsResponse',
+    'DifficultQuestionAnalyticsResponse',
+    'DifficultTaskAnalyticsResponse',
+    'ProblematicCodeTaskAnalyticsResponse',
+    'AuthorCourseAnalyticsResponse',
+
 ]
