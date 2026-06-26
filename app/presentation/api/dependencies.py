@@ -85,6 +85,9 @@ from app.application.use_cases.profile.update_my_profile import UpdateMyProfileU
 from app.application.use_cases.profile.get_my_teaching_course_analytics import (
     GetMyTeachingCourseAnalyticsUseCase,
 )
+from app.application.services.course_rating_read_service import CourseRatingReadService
+from app.application.use_cases.course_reviews.get_course_reviews import GetCourseReviewsUseCase
+from app.application.use_cases.course_reviews.upsert_course_review import UpsertCourseReviewUseCase
 
 http_bearer = HTTPBearer(auto_error=False)
 
@@ -100,12 +103,9 @@ def get_get_courses_use_case(
     return GetCoursesUseCase(
         course_repository=uow.courses,
         catalog_read_service=CourseCatalogReadService(
+            metrics_repository=uow.course_catalog_metrics,
             module_repository=uow.modules,
             section_repository=uow.sections,
-            lecture_repository=uow.lectures,
-            question_repository=uow.questions,
-            task_repository=uow.tasks,
-            code_task_repository=uow.code_tasks,
         ),
     )
 
@@ -121,13 +121,10 @@ def get_get_course_use_case(
             section_repository=uow.sections,
         ),
         catalog_read_service=CourseCatalogReadService(
+            metrics_repository=uow.course_catalog_metrics,
             module_repository=uow.modules,
             section_repository=uow.sections,
-            lecture_repository=uow.lectures,
-            question_repository=uow.questions,
-            task_repository=uow.tasks,
-            code_task_repository=uow.code_tasks,
-        ),
+        )
     )
 
 
@@ -529,5 +526,17 @@ def get_get_my_course_analytics_use_case(
 
 def get_get_my_teaching_course_analytics_use_case() -> GetMyTeachingCourseAnalyticsUseCase:
     return GetMyTeachingCourseAnalyticsUseCase(
+        uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
+    )
+
+
+def get_upsert_course_review_use_case() -> UpsertCourseReviewUseCase:
+    return UpsertCourseReviewUseCase(
+        uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
+    )
+
+
+def get_get_course_reviews_use_case() -> GetCourseReviewsUseCase:
+    return GetCourseReviewsUseCase(
         uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
     )

@@ -1,6 +1,7 @@
 from app.infrastructure.database.models.answer_option_model import AnswerOptionModel
 from app.infrastructure.database.models.base import Base
 from app.infrastructure.database.models.course_model import CourseModel
+from app.infrastructure.database.models.course_review_model import CourseReviewModel
 from app.infrastructure.database.models.lecture_model import LectureModel
 from app.infrastructure.database.models.module_model import ModuleModel
 from app.infrastructure.database.models.progress_model import ProgressModel
@@ -30,4 +31,5 @@ __all__ = [
     'CodeSubmissionModel',
     'CodeTaskModel',
     'TestCaseModel',
+    'CourseReviewModel'
 ]

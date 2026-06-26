@@ -10,18 +10,22 @@ from app.infrastructure.database.repositories import (
     SqlAlchemyQuestionAttemptRepository,
     SqlAlchemyQuestionRepository,
     SqlAlchemySectionRepository,
-    SqlAlchemyUserRepository, SqlAlchemyTaskRepository, SqlAlchemyTaskAttemptRepository,
+    SqlAlchemyUserRepository,
+    SqlAlchemyTaskRepository,
+    SqlAlchemyTaskAttemptRepository,
     SqlAlchemyCodeTaskRepository,
     SqlAlchemyTestCaseRepository,
     SqlAlchemyCodeSubmissionRepository,
+    SqlAlchemyCourseReviewRepository,
+    SqlAlchemyCourseCatalogMetricsRepository,
 )
 
 
 class SqlAlchemyUnitOfWork(UnitOfWork):
     def __init__(
-        self,
-        session_factory: async_sessionmaker[AsyncSession] | None = None,
-        session: AsyncSession | None = None,
+            self,
+            session_factory: async_sessionmaker[AsyncSession] | None = None,
+            session: AsyncSession | None = None,
     ) -> None:
         self.session_factory = session_factory
         self._external_session = session
@@ -47,6 +51,8 @@ class SqlAlchemyUnitOfWork(UnitOfWork):
         self.code_tasks = SqlAlchemyCodeTaskRepository(self.session)
         self.test_cases = SqlAlchemyTestCaseRepository(self.session)
         self.code_submissions = SqlAlchemyCodeSubmissionRepository(self.session)
+        self.course_reviews = SqlAlchemyCourseReviewRepository(self.session)
+        self.course_catalog_metrics = SqlAlchemyCourseCatalogMetricsRepository(self.session)
         return self
 
     async def __aexit__(self, exc_type, exc, tb) -> None:

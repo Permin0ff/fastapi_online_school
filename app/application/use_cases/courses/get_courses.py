@@ -15,9 +15,9 @@ class GetCoursesQuery:
 
 class GetCoursesUseCase:
     def __init__(
-        self,
-        course_repository: CourseRepository,
-        catalog_read_service: CourseCatalogReadService,
+            self,
+            course_repository: CourseRepository,
+            catalog_read_service: CourseCatalogReadService,
     ) -> None:
         self.course_repository = course_repository
         self.catalog_read_service = catalog_read_service
@@ -36,24 +36,31 @@ class GetCoursesUseCase:
 
         return normalized
 
-    async def execute(self, query: GetCoursesQuery) -> list[CourseCatalogItemDTO]:
+    async def execute(
+            self,
+            query: GetCoursesQuery,
+    ) -> list[CourseCatalogItemDTO]:
         search = query.search.strip()
         tag_names = self._normalize_tags(query.tag_names)
 
-        courses = await self.course_repository.find_published_catalog_courses(
-            search=search,
-            difficulty=query.difficulty,
+        courses = (
+            await self.course_repository
+            .find_published_catalog_courses(
+                search=search,
+                difficulty=query.difficulty,
+            )
         )
 
         if tag_names:
             courses = [
                 course
                 for course in courses
-                if all(tag in course.tag_names for tag in tag_names)
+                if all(
+                    tag in course.tag_names
+                    for tag in tag_names
+                )
             ]
 
-        items: list[CourseCatalogItemDTO] = []
-        for course in courses:
-            items.append(await self.catalog_read_service.build_catalog_item(course))
-
-        return items
+        return await self.catalog_read_service.build_catalog_items(
+            courses
+        )

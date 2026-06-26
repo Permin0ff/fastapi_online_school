@@ -3,6 +3,8 @@ from app.infrastructure.database.repositories.answer_option_repository import \
 from app.infrastructure.database.repositories.course_repository import (
     SqlAlchemyCourseRepository,
 )
+from app.infrastructure.database.repositories.course_review_repository import \
+    SqlAlchemyCourseReviewRepository
 from app.infrastructure.database.repositories.lecture_repository import (
     SqlAlchemyLectureRepository,
 )
@@ -37,7 +39,9 @@ from app.infrastructure.database.repositories.code_task_repository import (
 from app.infrastructure.database.repositories.test_case_repository import (
     SqlAlchemyTestCaseRepository,
 )
-
+from app.infrastructure.database.repositories.course_catalog_metrics_repository import (
+    SqlAlchemyCourseCatalogMetricsRepository,
+)
 __all__ = [
     "SqlAlchemyCourseRepository",
     "SqlAlchemyModuleRepository",
@@ -53,4 +57,6 @@ __all__ = [
     'SqlAlchemyCodeTaskRepository',
     'SqlAlchemyTestCaseRepository',
     'SqlAlchemyCodeSubmissionRepository',
+    'SqlAlchemyCourseReviewRepository',
+    'SqlAlchemyCourseCatalogMetricsRepository'
 ]

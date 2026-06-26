@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, Index
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.infrastructure.database.models.base import Base
@@ -8,7 +8,19 @@ from app.infrastructure.database.models.base import Base
 
 class TaskAttemptModel(Base):
     __tablename__ = 'task_attempts'
-
+    __table_args__ = (
+        Index(
+            'ix_task_attempts_student_task_number',
+            'student_id',
+            'task_id',
+            'attempt_number',
+        ),
+        Index(
+            'ix_task_attempts_task_number',
+            'task_id',
+            'attempt_number',
+        ),
+    )
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     task_id: Mapped[str] = mapped_column(ForeignKey('tasks.id', ondelete='CASCADE'))
     student_id: Mapped[str] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'))

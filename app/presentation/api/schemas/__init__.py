@@ -13,6 +13,8 @@ from app.presentation.api.schemas.content import (
     SectionStructureResponse, TaskStructureResponse, CodeTaskStructureResponse,
     CodeTaskDetailsResponse, QuestionDetailsResponse, TaskDetailsResponse,
 )
+from app.presentation.api.schemas.course_reviews import UpsertCourseReviewRequest, \
+    CourseReviewResponse
 from app.presentation.api.schemas.courses import CreateCourseRequest, UpdateCourseRequest
 from app.presentation.api.schemas.errors import ErrorResponse
 from app.presentation.api.schemas.lectures import CreateLectureRequest, UpdateLectureRequest
@@ -154,5 +156,7 @@ __all__ = [
     'DifficultTaskAnalyticsResponse',
     'ProblematicCodeTaskAnalyticsResponse',
     'AuthorCourseAnalyticsResponse',
+    'UpsertCourseReviewRequest',
+    'CourseReviewResponse',
 
 ]

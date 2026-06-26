@@ -1,5 +1,6 @@
 from app.domain.entities.answer_option import AnswerOption
 from app.domain.entities.course import Course
+from app.domain.entities.course_review import CourseReview
 from app.domain.entities.lecture import Lecture
 from app.domain.entities.module import Module
 from app.domain.entities.progress import Progress
@@ -34,4 +35,5 @@ __all__ = [
     'TestCase',
     'ExecutionResult',
     'ExecutionStatus',
+    'CourseReview'
 ]
