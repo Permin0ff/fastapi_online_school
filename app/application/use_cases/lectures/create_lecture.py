@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from uuid import UUID, uuid4
 
+from app.application.interfaces.content_cache import ContentCache
 from app.application.interfaces.unit_of_work import UnitOfWork
 from app.application.services.course_access_service import CourseAccessService
 from app.domain.entities.lecture import Lecture
@@ -17,9 +18,10 @@ class CreateLectureCommand:
 
 
 class CreateLectureUseCase:
-    def __init__(self, uow: UnitOfWork) -> None:
+    def __init__(self, uow: UnitOfWork, content_cache: ContentCache | None = None) -> None:
         self.uow = uow
         self.course_access_service = CourseAccessService(uow)
+        self.content_cache = content_cache
 
     async def execute(self, command: CreateLectureCommand) -> Lecture:
         async with self.uow:
@@ -27,6 +29,7 @@ class CreateLectureUseCase:
                 actor=command.actor,
                 section_id=command.section_id,
             )
+            module = await self.uow.modules.get_by_id(section.module_id)
 
             lecture = Lecture(
                 id=uuid4(),
@@ -39,4 +42,10 @@ class CreateLectureUseCase:
             await self.uow.lectures.add(lecture)
             await self.uow.sections.update(section)
             await self.uow.commit()
+
+            if self.content_cache is not None:
+                await self.content_cache.invalidate_course(
+                    module.course_id
+                )
+
             return lecture

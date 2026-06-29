@@ -88,6 +88,8 @@ from app.application.use_cases.profile.get_my_teaching_course_analytics import (
 from app.application.services.course_rating_read_service import CourseRatingReadService
 from app.application.use_cases.course_reviews.get_course_reviews import GetCourseReviewsUseCase
 from app.application.use_cases.course_reviews.upsert_course_review import UpsertCourseReviewUseCase
+from app.bootstrap.build_content_cache import build_content_cache
+
 
 http_bearer = HTTPBearer(auto_error=False)
 
@@ -107,6 +109,7 @@ def get_get_courses_use_case(
             module_repository=uow.modules,
             section_repository=uow.sections,
         ),
+        content_cache=build_content_cache(),
     )
 
 
@@ -124,7 +127,8 @@ def get_get_course_use_case(
             metrics_repository=uow.course_catalog_metrics,
             module_repository=uow.modules,
             section_repository=uow.sections,
-        )
+        ),
+        content_cache=build_content_cache(),
     )
 
 
@@ -143,6 +147,7 @@ def get_get_course_structure_use_case(
             module_repository=uow.modules,
             section_repository=uow.sections,
         ),
+        content_cache=build_content_cache(),
     )
 
 
@@ -167,7 +172,8 @@ def get_create_course_use_case() -> CreateCourseUseCase:
 
 def get_update_course_use_case() -> UpdateCourseUseCase:
     return UpdateCourseUseCase(
-        uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
+        uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory),
+        content_cache=build_content_cache(),
     )
 
 
@@ -469,13 +475,15 @@ def get_get_code_task_use_case(
 
 def get_publish_course_use_case() -> PublishCourseUseCase:
     return PublishCourseUseCase(
-        uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
+        uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory),
+        content_cache=build_content_cache(),
     )
 
 
 def get_archive_course_use_case() -> ArchiveCourseUseCase:
     return ArchiveCourseUseCase(
-        uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory)
+        uow=SqlAlchemyUnitOfWork(session_factory=SessionFactory),
+        content_cache=build_content_cache(),
     )
 
 
